@@ -5,6 +5,8 @@ import postModel from "./models/post.model.js"
 import multer from "multer"
 import uploadFile from "../services/storage.service.js"
 import cors from "cors"
+import connectDB from "./db/db.js"
+import ensureAdminAccount from "./services/admin-bootstrap.service.js"
 import authRoutes from "./routes/auth.routes.js"
 import doctorRoutes from "./routes/doctor.routes.js"
 import appointmentRoutes from "./routes/appointment.routes.js"
@@ -23,6 +25,16 @@ const storage = multer.memoryStorage()
 const upload = multer({ storage: storage })
 
 app.get("/api/health", (_req, res) => res.status(200).json({ status: "ok" }))
+app.use(async (_req, _res, next) => {
+    try {
+        await connectDB()
+        await ensureAdminAccount()
+        next()
+    } catch (error) {
+        next(error)
+    }
+})
+
 app.use("/api/auth", authRoutes)
 app.use("/api/doctors", doctorRoutes)
 app.use("/api/appointments", appointmentRoutes)

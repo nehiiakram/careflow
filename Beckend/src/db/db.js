@@ -14,7 +14,16 @@ if (envResult.error && envResult.error.code !== "ENOENT") {
   throw envResult.error;
 }
 
+let connectionPromise;
+
 async function main() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+  if (connectionPromise) {
+    return connectionPromise;
+  }
+
   const mongoUri = process.env.MONGO_URI?.trim();
   if (!mongoUri) {
     const error = new Error(`Missing required MongoDB variable MONGO_URI. Add it to ${envPath} or set it in the process environment.`);
@@ -22,8 +31,17 @@ async function main() {
     throw error;
   }
 
-  await mongoose.connect(mongoUri);
-  console.log("Connected to DB");
+  connectionPromise = mongoose.connect(mongoUri)
+    .then(() => {
+      console.log("Connected to DB");
+      return mongoose.connection;
+    })
+    .catch((error) => {
+      connectionPromise = undefined;
+      throw error;
+    });
+
+  return connectionPromise;
 }
 
 export default main;
