@@ -10,6 +10,7 @@ export async function api(path, { token, method = "GET", body, signal } = {}) {
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
+    credentials: "include",
   })
   const text = await response.text()
   let data = {}

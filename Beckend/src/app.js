@@ -15,11 +15,24 @@ import { errorHandler } from "./middleware/error.middleware.js"
 
 const app = express()
 
+const configuredOrigins = process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(",").map((origin) => origin.trim()).filter(Boolean)
+    : []
+const allowedOrigins = [...new Set([
+    ...configuredOrigins,
+    "https://careflow-s1y3.vercel.app",
+    "http://localhost:5173",
+])]
+const corsOptions = {
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    optionsSuccessStatus: 204,
+}
+
+app.options(/.*/, cors(corsOptions))
+app.use(cors(corsOptions))
 app.use(express.json())
-const allowedOrigins = process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",").map((origin) => origin.trim())
-    : ["http://localhost:5173"]
-app.use(cors({ origin: allowedOrigins }))
 
 const storage = multer.memoryStorage()
 const upload = multer({ storage: storage })

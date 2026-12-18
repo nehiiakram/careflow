@@ -30,7 +30,7 @@ async function startServer() {
         if (error?.code === "MISSING_MONGO_URI") {
             console.error("Server start error:", error.message)
         } else {
-            console.error("Server start error: backend startup failed. Check the configured MongoDB connection.")
+            console.error("Server start error:", error)
         }
         process.exitCode = 1
     }
